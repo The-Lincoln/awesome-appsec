@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Settings{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('index') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Settings</li>
+{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h4 class="fw-bold mb-1">Settings</h4>
+    <p class="text-muted mb-0">Configure the agent behaviour and API credentials</p>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card stat-card mb-3">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0 fw-semibold"><i class="bi bi-robot me-2 text-primary"></i>Agent Settings</h6>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Auto-Posting</label>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="auto_post" id="auto-post"
+                                   {% if auto_post %}checked{% endif %}>
+                            <label class="form-check-label" for="auto-post">
+                                Automatically publish posts when new resources are detected
+                            </label>
+                        </div>
+                        <div class="form-text">When disabled, posts are queued and must be published manually.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>Save Settings
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card stat-card">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0 fw-semibold"><i class="bi bi-folder me-2 text-primary"></i>Monitor Configuration</h6>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5 text-muted small">Data Directory</dt>
+                    <dd class="col-sm-7 small font-monospace text-truncate" title="{{ data_dir }}">{{ data_dir }}</dd>
+                    <dt class="col-sm-5 text-muted small">Poll Interval</dt>
+                    <dd class="col-sm-7 small">{{ poll_interval }} seconds</dd>
+                </dl>
+                <div class="alert alert-info mt-3 mb-0 py-2">
+                    <small><i class="bi bi-info-circle me-1"></i>
+                        Change these settings via environment variables in your <code>.env</code> file.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card stat-card mb-3">
+            <div class="card-header bg-white border-bottom py-3">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h6 class="mb-0 fw-semibold"><i class="bi bi-twitter-x me-2 text-info"></i>Twitter / X API</h6>
+                    {% if twitter_ok %}
+                    <span class="badge bg-success">Configured</span>
+                    {% else %}
+                    <span class="badge bg-warning text-dark">Not Configured</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                {% if twitter_ok %}
+                <div class="alert alert-success py-2 mb-0">
+                    <small><i class="bi bi-check-circle me-1"></i>Twitter API credentials are set and ready.</small>
+                </div>
+                {% else %}
+                <p class="text-muted small mb-3">Set the following environment variables in your <code>.env</code> file:</p>
+                <div class="list-group list-group-flush small font-monospace">
+                    <div class="list-group-item px-0 py-1 border-0">TWITTER_API_KEY</div>
+                    <div class="list-group-item px-0 py-1 border-0">TWITTER_API_SECRET</div>
+                    <div class="list-group-item px-0 py-1 border-0">TWITTER_ACCESS_TOKEN</div>
+                    <div class="list-group-item px-0 py-1 border-0">TWITTER_ACCESS_TOKEN_SECRET</div>
+                    <div class="list-group-item px-0 py-1 border-0">TWITTER_BEARER_TOKEN</div>
+                </div>
+                <a href="https://developer.twitter.com/en/portal/dashboard"
+                   target="_blank" rel="noopener noreferrer"
+                   class="btn btn-sm btn-outline-info mt-3">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>Twitter Developer Portal
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card stat-card">
+            <div class="card-header bg-white border-bottom py-3">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h6 class="mb-0 fw-semibold"><i class="bi bi-linkedin me-2 text-primary"></i>LinkedIn API</h6>
+                    {% if linkedin_ok %}
+                    <span class="badge bg-success">Configured</span>
+                    {% else %}
+                    <span class="badge bg-warning text-dark">Not Configured</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                {% if linkedin_ok %}
+                <div class="alert alert-success py-2 mb-0">
+                    <small><i class="bi bi-check-circle me-1"></i>LinkedIn API credentials are set and ready.</small>
+                </div>
+                {% else %}
+                <p class="text-muted small mb-3">Set the following environment variables in your <code>.env</code> file:</p>
+                <div class="list-group list-group-flush small font-monospace">
+                    <div class="list-group-item px-0 py-1 border-0">LINKEDIN_CLIENT_ID</div>
+                    <div class="list-group-item px-0 py-1 border-0">LINKEDIN_CLIENT_SECRET</div>
+                    <div class="list-group-item px-0 py-1 border-0">LINKEDIN_ACCESS_TOKEN</div>
+                    <div class="list-group-item px-0 py-1 border-0">LINKEDIN_PERSON_URN</div>
+                </div>
+                <a href="https://www.linkedin.com/developers/apps"
+                   target="_blank" rel="noopener noreferrer"
+                   class="btn btn-sm btn-outline-primary mt-3">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>LinkedIn Developer Apps
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card stat-card">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0 fw-semibold"><i class="bi bi-question-circle me-2 text-primary"></i>Getting Started</h6>
+            </div>
+            <div class="card-body">
+                <ol class="mb-0 small">
+                    <li class="mb-2">Copy <code>.env.example</code> to <code>.env</code> and fill in your API credentials.</li>
+                    <li class="mb-2">Start the agent: <code class="bg-light px-1 py-0 rounded">python run.py</code></li>
+                    <li class="mb-2">Add new JSON resource files to the <code>data/</code> directory. The agent detects them automatically.</li>
+                    <li class="mb-2">Review generated posts in the <strong>Posts</strong> tab and publish them manually, or enable <strong>Auto-Posting</strong>.</li>
+                    <li>Use <strong>Scan Now</strong> in the top bar to force-scan the data directory at any time.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
