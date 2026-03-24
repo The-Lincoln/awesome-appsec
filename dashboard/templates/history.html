@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Posts{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('index') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Posts</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Posts</h4>
+        <p class="text-muted mb-0">Generated social media posts and their publish status</p>
+    </div>
+</div>
+
+<div class="card stat-card">
+    <div class="card-body p-0">
+        {% if posts %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Resource</th>
+                        <th>Platform</th>
+                        <th>Preview</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Published</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for post in posts %}
+                    <tr>
+                        <td style="max-width:160px;">
+                            <div class="fw-semibold small text-truncate" title="{{ post.resource_name }}">{{ post.resource_name }}</div>
+                            <small class="text-muted">
+                                <span class="badge bg-light text-dark border">{{ post.category }}</span>
+                            </small>
+                        </td>
+                        <td>
+                            {% if post.platform == 'twitter' %}
+                            <span class="badge badge-platform-twitter px-2 py-1">
+                                <i class="bi bi-twitter-x me-1"></i>Twitter
+                            </span>
+                            {% else %}
+                            <span class="badge badge-platform-linkedin px-2 py-1">
+                                <i class="bi bi-linkedin me-1"></i>LinkedIn
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td style="max-width:280px;">
+                            <div class="small text-truncate" title="{{ post.content }}" style="max-width:260px;">
+                                {{ post.content }}
+                            </div>
+                            {% if post.thread_content and post.thread_content is iterable and post.thread_content is not string %}
+                            <small class="text-muted">
+                                <i class="bi bi-list-ul me-1"></i>{{ post.thread_content|length }}-tweet thread
+                            </small>
+                            {% endif %}
+                            <button type="button"
+                                    class="btn btn-link btn-sm p-0 text-primary ms-1"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#preview-modal-{{ post.id }}">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </td>
+                        <td>
+                            <span class="badge badge-status-{{ post.status }} px-2 py-1">{{ post.status }}</span>
+                            {% if post.error_message %}
+                            <i class="bi bi-info-circle text-danger ms-1"
+                               data-bs-toggle="tooltip"
+                               title="{{ post.error_message }}"></i>
+                            {% endif %}
+                        </td>
+                        <td><small class="text-muted">{{ post.created_at[:10] if post.created_at else "—" }}</small></td>
+                        <td><small class="text-muted">{{ post.posted_at[:10] if post.posted_at else "—" }}</small></td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                {% if post.status in ('pending', 'failed') %}
+                                <form method="POST" action="{{ url_for('publish_post', post_id=post.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success" title="Publish now">
+                                        <i class="bi bi-send"></i>
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('regenerate_post_route', post_id=post.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="Regenerate content">
+                                        <i class="bi bi-arrow-repeat"></i>
+                                    </button>
+                                </form>
+                                {% else %}
+                                <span class="text-muted small">—</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+
+                    <div class="modal fade" id="preview-modal-{{ post.id }}" tabindex="-1">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h6 class="modal-title fw-semibold">
+                                        {% if post.platform == 'twitter' %}
+                                        <i class="bi bi-twitter-x me-2 text-info"></i>Twitter Post Preview
+                                        {% else %}
+                                        <i class="bi bi-linkedin me-2 text-primary"></i>LinkedIn Post Preview
+                                        {% endif %}
+                                    </h6>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    {% if post.platform == 'twitter' and post.thread_content and post.thread_content is iterable and post.thread_content is not string %}
+                                    <p class="text-muted small mb-2">Thread ({{ post.thread_content|length }} tweets):</p>
+                                    {% for tweet in post.thread_content %}
+                                    <div class="card mb-2 border">
+                                        <div class="card-body py-2 px-3">
+                                            <small>{{ loop.index }}.</small>
+                                            <p class="mb-0 small" style="white-space:pre-wrap;">{{ tweet }}</p>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                    {% else %}
+                                    <p class="mb-0 small" style="white-space:pre-wrap;">{{ post.content }}</p>
+                                    {% endif %}
+                                </div>
+                                <div class="modal-footer">
+                                    {% if post.status in ('pending', 'failed') %}
+                                    <form method="POST" action="{{ url_for('publish_post', post_id=post.id) }}">
+                                        <button type="submit" class="btn btn-success btn-sm">
+                                            <i class="bi bi-send me-1"></i>Publish Now
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-chat-dots fs-1 d-block mb-3"></i>
+            <p class="mb-2">No posts generated yet.</p>
+            <p class="small">Go to <a href="{{ url_for('resources') }}">Resources</a> and click <strong>Generate</strong> on a resource.</p>
+        </div>
+        {% endif %}
+    </div>
+    {% if posts %}
+    <div class="card-footer bg-white border-top d-flex justify-content-between align-items-center">
+        <small class="text-muted">Page {{ page }}</small>
+        <div class="d-flex gap-2">
+            {% if page > 1 %}
+            <a href="{{ url_for('posts', page=page-1) }}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-chevron-left"></i> Previous
+            </a>
+            {% endif %}
+            {% if posts|length == 20 %}
+            <a href="{{ url_for('posts', page=page+1) }}" class="btn btn-sm btn-outline-secondary">
+                Next <i class="bi bi-chevron-right"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const tooltipEls = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+tooltipEls.forEach(el => new bootstrap.Tooltip(el));
+</script>
+{% endblock %}

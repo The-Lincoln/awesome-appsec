@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Dashboard</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Dashboard</h4>
+        <p class="text-muted mb-0">Monitor and manage your AppSec social media posts</p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if not twitter_ok %}
+        <span class="badge bg-warning text-dark py-2 px-3">
+            <i class="bi bi-twitter-x me-1"></i>Twitter not configured
+        </span>
+        {% else %}
+        <span class="badge bg-info py-2 px-3">
+            <i class="bi bi-twitter-x me-1"></i>Twitter ready
+        </span>
+        {% endif %}
+        {% if not linkedin_ok %}
+        <span class="badge bg-warning text-dark py-2 px-3">
+            <i class="bi bi-linkedin me-1"></i>LinkedIn not configured
+        </span>
+        {% else %}
+        <span class="badge bg-primary py-2 px-3">
+            <i class="bi bi-linkedin me-1"></i>LinkedIn ready
+        </span>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="rounded-3 p-3 bg-primary bg-opacity-10">
+                    <i class="bi bi-file-earmark-code text-primary fs-4"></i>
+                </div>
+                <div>
+                    <div class="fs-2 fw-bold">{{ stats.total_resources }}</div>
+                    <div class="text-muted small">Total Resources</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="rounded-3 p-3 bg-warning bg-opacity-10">
+                    <i class="bi bi-hourglass-split text-warning fs-4"></i>
+                </div>
+                <div>
+                    <div class="fs-2 fw-bold">{{ stats.total_pending_posts }}</div>
+                    <div class="text-muted small">Pending Posts</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="rounded-3 p-3 bg-success bg-opacity-10">
+                    <i class="bi bi-check-circle text-success fs-4"></i>
+                </div>
+                <div>
+                    <div class="fs-2 fw-bold">{{ stats.total_posted }}</div>
+                    <div class="text-muted small">Posts Published</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="rounded-3 p-3 bg-danger bg-opacity-10">
+                    <i class="bi bi-exclamation-triangle text-danger fs-4"></i>
+                </div>
+                <div>
+                    <div class="fs-2 fw-bold">{{ stats.total_failed }}</div>
+                    <div class="text-muted small">Failed Posts</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                    <h6 class="mb-0 fw-semibold">Auto-Posting</h6>
+                    <form method="POST" action="{{ url_for('settings') }}" class="d-inline">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" name="auto_post" id="auto-post-toggle"
+                                   {% if auto_post %}checked{% endif %}
+                                   onchange="this.form.submit()">
+                            <label class="form-check-label" for="auto-post-toggle">
+                                {{ "Enabled" if auto_post else "Disabled" }}
+                            </label>
+                        </div>
+                    </form>
+                </div>
+                <small class="text-muted">When enabled, new resources are automatically posted to connected platforms.</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <h6 class="mb-2 fw-semibold">Posts by Platform</h6>
+                <div class="d-flex gap-3">
+                    <div class="text-center">
+                        <div class="fs-4 fw-bold text-info">{{ stats.by_platform.get('twitter', 0) }}</div>
+                        <small class="text-muted"><i class="bi bi-twitter-x"></i> Twitter</small>
+                    </div>
+                    <div class="text-center">
+                        <div class="fs-4 fw-bold text-primary">{{ stats.by_platform.get('linkedin', 0) }}</div>
+                        <small class="text-muted"><i class="bi bi-linkedin"></i> LinkedIn</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card stat-card">
+            <div class="card-header bg-white border-bottom d-flex align-items-center justify-content-between py-3">
+                <h6 class="mb-0 fw-semibold"><i class="bi bi-file-earmark-code me-2 text-primary"></i>Recent Resources</h6>
+                <a href="{{ url_for('resources') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_resources %}
+                <div class="list-group list-group-flush">
+                    {% for r in recent_resources %}
+                    <div class="list-group-item list-group-item-action px-3 py-2">
+                        <div class="d-flex align-items-start justify-content-between">
+                            <div class="flex-grow-1 min-width-0">
+                                <div class="fw-semibold text-truncate small" title="{{ r.name }}">{{ r.name }}</div>
+                                <div class="text-muted" style="font-size:0.72rem;">
+                                    <span class="badge bg-secondary me-1">{{ r.category }}</span>
+                                    <span class="badge bg-light text-dark">{{ r.resource_type }}</span>
+                                </div>
+                            </div>
+                            <span class="badge {% if r.processed %}bg-success{% else %}bg-warning text-dark{% endif %} ms-2 flex-shrink-0">
+                                {{ "Processed" if r.processed else "New" }}
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                    No resources detected yet. Click <strong>Scan Now</strong> to start.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card stat-card">
+            <div class="card-header bg-white border-bottom d-flex align-items-center justify-content-between py-3">
+                <h6 class="mb-0 fw-semibold"><i class="bi bi-chat-square-text me-2 text-primary"></i>Recent Posts</h6>
+                <a href="{{ url_for('posts') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_posts %}
+                <div class="list-group list-group-flush">
+                    {% for p in recent_posts %}
+                    <div class="list-group-item list-group-item-action px-3 py-2">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="flex-grow-1 min-width-0">
+                                <div class="fw-semibold small text-truncate" title="{{ p.resource_name }}">{{ p.resource_name }}</div>
+                                <div style="font-size:0.72rem;" class="text-muted">
+                                    {{ p.created_at[:10] if p.created_at else "" }}
+                                </div>
+                            </div>
+                            <div class="d-flex gap-1 ms-2 flex-shrink-0">
+                                <span class="badge badge-platform-{{ p.platform }}">
+                                    <i class="bi bi-{% if p.platform == 'twitter' %}twitter-x{% else %}linkedin{% endif %}"></i>
+                                </span>
+                                <span class="badge badge-status-{{ p.status }}">{{ p.status }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-chat-dots fs-1 d-block mb-2"></i>
+                    No posts generated yet.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+setInterval(function() {
+    fetch('/api/stats')
+        .then(r => r.json())
+        .then(data => {
+            document.title = `Dashboard (${data.total_pending_posts} pending) — Awesome AppSec Agent`;
+        });
+}, 30000);
+</script>
+{% endblock %}
