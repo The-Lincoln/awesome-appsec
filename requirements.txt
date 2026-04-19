@@ -1,0 +1,8 @@
+tweepy
+requests
+flask
+flask-sqlalchemy
+python-dotenv
+watchdog
+apscheduler
+openai

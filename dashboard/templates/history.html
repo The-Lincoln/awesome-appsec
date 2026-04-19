@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post History - AppSec Social Agent</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">AppSec Social Agent</a>
+            <div class="navbar-nav">
+                <a class="nav-link" href="/">Dashboard</a>
+                <a class="nav-link active" href="/history">Post History</a>
+                <a class="nav-link" href="/settings">Settings</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h3>Social Media Post History</h3>
+        <table class="table table-hover mt-3">
+            <thead class="table-light">
+                <tr>
+                    <th>Date</th>
+                    <th>Platform</th>
+                    <th>Resource</th>
+                    <th>Status</th>
+                    <th>External ID / Error</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for post in posts %}
+                <tr>
+                    <td>{{ post.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        {% if post.platform == 'twitter' %}
+                        <span class="badge bg-info">Twitter</span>
+                        {% else %}
+                        <span class="badge bg-primary">LinkedIn</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ post.resource.name }}</td>
+                    <td>
+                        {% if post.status == 'posted' %}
+                        <span class="badge bg-success">Posted</span>
+                        {% elif post.status == 'failed' %}
+                        <span class="badge bg-danger">Failed</span>
+                        {% else %}
+                        <span class="badge bg-warning">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if post.status == 'posted' %}
+                        <code>{{ post.external_id }}</code>
+                        {% elif post.status == 'failed' %}
+                        <small class="text-danger">{{ post.error_message }}</small>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
